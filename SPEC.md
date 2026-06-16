@@ -185,6 +185,38 @@ e gira il loop in **modalità simulata** (TRY/VERIFY mockati) producendo audit l
 ricette. La VM serve solo quando si passa dal dry-run all'applicazione reale su
 immagine bootc.
 
+## 7-bis. Distribuzione pubblica (OBIETTIVO, non opzionale)
+
+> PixieOS nasce per essere **installato da chiunque**, non per girare sul VPS.
+> Il VPS è solo l'ambiente di sviluppo del demone; il prodotto è un'ISO pubblica.
+
+Modello di consegna = **Universal Blue / bootc** (lo stesso di Bazzite, Bluefin,
+Aurora — distro pubbliche fatte da team piccoli):
+
+```
+Containerfile  ──▶  GitHub Actions (build)  ──▶  ghcr.io (registry pubblico, gratis)
+                                                      │
+        ISO installabile (bootc-image-builder)  ◀─────┤
+                                                      │
+   utenti installano  ──▶  auto-update via `bootc upgrade` (pull da ghcr.io)
+```
+
+Conseguenze pratiche:
+- **Niente infrastruttura propria:** GitHub builda, ghcr.io ospita l'immagine,
+  l'utente la scarica e si auto-aggiorna. No mirror, no packaging tradizionale.
+- **GitHub repo = parte del prodotto**, non solo versionamento: è la build farm.
+- **Immagini firmate** (cosign) per la fiducia all'update.
+- **Hosting ISO:** GitHub Releases / object storage per il file ISO scaricabile
+  (l'update continuo invece passa da ghcr.io, non dall'ISO).
+- **Sito + identità** per il download (fase distribuzione).
+
+Sinergia chiave: non potendo testare l'hardware di *tutti*, il **self-healing
+(Pilastro 3) è la copertura hardware**. La feature distintiva è anche la risposta
+al problema numero uno di una distro pubblica.
+
+Vincoli legali: rispettare la **Fedora remix/trademark policy** (PixieOS è un
+remix, non "Fedora"); nome e branding propri.
+
 ## 8. Roadmap
 
 - **Fase 0 — Primo boot:** immagine brandizzata + demone immunitario (1 caso) +
@@ -195,14 +227,17 @@ immagine bootc.
   reversibilità via base dichiarativa.
 - **Fase 3 — App compat:** tuner Proton/Wine automatico; Waydroid (app Android).
 - **Fase 4 — Adattamento + identità:** UX che evolve, avatar vivo, proattività.
-- **Fase 5 — Flotta:** ricette firmate condivise tra istanze (network effect).
-- **Fase 6 — Distribuzione:** ISO pubblica, eventualmente hardware certificato
-  (il moat vero: modello Apple/System76/Valve).
+- **Fase 5 — Distribuzione pubblica:** pipeline GitHub Actions → ghcr.io, immagini
+  firmate, ISO scaricabile, sito di download, primi installatori reali. *Obiettivo
+  centrale (§7-bis), non opzionale.*
+- **Fase 6 — Flotta + crescita:** ricette firmate condivise tra istanze (network
+  effect), community, eventualmente hardware certificato (modello Valve/System76).
 
 ## 9. Anti-scope (cosa PixieOS NON è)
 
 - Non è un kernel/userland da zero (LFS). Sta su una base.
-- Non è una distro esistente con un tema diverso.
+- Non è una distro esistente con un tema diverso (remix sì, ma con AI come sostrato).
+- Non è un progetto "solo per il VPS": è un'**ISO pubblica installabile da chiunque**.
 - Non è un LLM con root che esegue comandi liberi.
 - Non è "un assistente AI": l'AI è sostrato (immunità, intento, adattamento).
 - Non promette "tutto Windows gira": promette di *automatizzare, ricordare e
@@ -210,8 +245,9 @@ immagine bootc.
 
 ## 10. Decisioni aperte
 
-- **Base** (§6) — la prima da sciogliere.
-- Desktop di partenza: GNOME/KDE customizzati pesante vs shell più bespoke (COSMIC?).
-- Quanto AI locale vs Claude in Fase 0.
+- ~~Base~~ → **DECISA: Fedora Atomic/bootc** (§6).
+- ~~È una distro o un layer?~~ → **DECISA: distro pubblica installabile da tutti** (§7-bis).
+- Desktop di partenza: GNOME vs KDE come punto di partenza del branding (COSMIC ancora acerbo per shippare).
+- Quanto AI locale vs Claude in Fase 0 (probabile: Claude in dry-run, poi locale).
 - VM di dev: QEMU/KVM dove? (VPS dietro NAT, no GPU.)
 - Formato + schema firma ricette.
