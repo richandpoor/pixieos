@@ -118,31 +118,34 @@ PixieOS è la **convergenza** di lavoro già fatto, impacchettato come distro.
 - Il command layer AI mappa l'intento su **azioni whitelistate**, non su comandi
   arbitrari; azioni distruttive richiedono conferma.
 
-## 6. Decisione fondante: la base
+## 6. Base: **Fedora Atomic / bootc** ✅ (DECISA — 2026-06-16)
 
-Cambia *tutta* l'architettura. Tre candidati reali:
+> Scelta: priorità a una distro desktop *shippable* — ISO installabile, hardware
+> ottimo, Flatpak + gaming nativi, atomicità+rollback gratis. Il self-healing
+> (Pilastro 3) si implementa via **layering su immagine + rollback per deployment**.
 
-**A) Fedora Atomic (ostree / bootc)** — *raccomandata per una distro desktop
-shippable.*
-- ✅ Immagine atomica, rollback per deployment, hardware desktop ottimo, Flatpak
-  nativo, gaming (è la base di Bazzite/Bluefin), percorso noto a ISO installabile.
-- ➖ Il "fix = diff di config" è meno elegante che su Nix (è layering su immagine).
+### Cosa significa in pratica (modello bootc)
 
-**B) NixOS** — *la più pura per la tesi self-healing.*
-- ✅ Config 100% dichiarativa: il fix AI è un diff leggibile/riproducibile/reversibile,
-  generazioni di boot, rollback perfetto. Sostrato ideale per il Pilastro 3.
-- ➖ Ecosistema hardware/desktop meno "liscio out-of-the-box", curva ripida,
-  packaging con più attrito → più lavoro per renderla una distro consumer.
+- L'immagine PixieOS è definita da un **`Containerfile`** `FROM` una base Fedora
+  bootc (es. `quay.io/fedora/fedora-bootc` o un'immagine atomica desktop tipo la
+  linea Universal Blue/Bluefin), sopra cui aggiungiamo: branding, il **demone
+  immunitario**, il **command layer**, i defaults PixieOS, i Flatpak preinstallati.
+- Si **builda con `podman`** come una qualsiasi immagine OCI → versionabile,
+  riproducibile, distribuibile da un registry.
+- Si converte in **ISO installabile / immagine disco** con `bootc-image-builder`.
+- Aggiornamenti = `bootc upgrade` (pull nuova immagine, switch atomico al reboot);
+  **rollback** = boot del deployment precedente. È la rete di sicurezza che rende
+  sicuro l'AI-repair.
+- Il "fix" del Pilastro 3 = un cambiamento che produce una **nuova immagine/deployment**
+  (o un layer locale temporaneo) provato e promosso solo se VERIFY passa.
 
-**C) Arch (modello SteamOS)** — *flessibile, rolling.*
-- ✅ Massima libertà, AUR enorme.
-- ➖ Atomicità/rollback li devi aggiungere tu → meno rete di sicurezza gratis.
+### Alternative scartate (per memoria)
 
-**Raccomandazione:** **A (Fedora Atomic/bootc)** se l'obiettivo primario è *una
-distro futuristica che la gente installa e ama* (shippabilità + hardware), con il
-Pilastro 3 implementato via layering+rollback. **B (NixOS)** se la priorità è
-l'eleganza del self-healing come tesi/ricerca. Decisione da prendere prima della
-Fase 0.
+- **NixOS** — la più pura per il self-healing (config dichiarativa = fix come diff
+  perfetto), ma hardware/desktop meno liscio out-of-box e più attrito per renderla
+  consumer. Resta fonte d'ispirazione per il modello dichiarativo del Pilastro 3.
+- **Arch (modello SteamOS)** — massima libertà, ma atomicità/rollback da costruire
+  da zero → meno rete di sicurezza gratis per l'AI-repair.
 
 ## 7. MVP — il primo PixieOS che si avvia
 
@@ -156,14 +159,31 @@ Fase 0.
    naturale e l'OS esegue ≥3 azioni di sistema whitelistate (es. "abbassa
    luminosità", "installa <app> da Flatpak", "mostra perché la wifi non va").
 
-Stack agente/command-layer: **Node ESM zero-deps** (linea vps-guardian), systemd
-unit. AI: Claude in Fase 0 per velocità, poi sposta su locale. Build immagine col
-toolchain della base scelta (bootc/ostree o `nixos-generators`). Dev in VM (host
-VPS non adatto: NAT, no GPU).
+### Percorso tecnico (bootc, deciso §6)
 
-**Definition of done MVP:** un'ISO/immagine che boota in una VM, mostra il desktop
-PixieOS, il demone ripara (o rolla back pulito) un caso reale, e la barra d'intento
-esegue 3 azioni reali. Da lì in poi è iterazione.
+1. **`Containerfile`** `FROM` una base Fedora bootc desktop → layer PixieOS:
+   branding (nome/palette/wallpaper/avatar), demone immunitario, command layer,
+   Flatpak preinstallati, defaults.
+2. **Build** con `podman build` → immagine OCI versionata.
+3. **ISO/disco** con `bootc-image-builder`.
+4. **Boot/test** in **VM QEMU/KVM** (host VPS non adatto: NAT, no GPU → la VM è
+   l'ambiente di dev; valutare dove ospitarla, vedi §10).
+
+Stack agente + command-layer: **Node ESM zero-deps** (linea vps-guardian), systemd
+unit. AI: Claude in Fase 0 per velocità, poi spostamento su locale.
+
+**Definition of done MVP:** un'immagine costruita col `Containerfile`, convertita in
+ISO, che boota in QEMU, mostra il desktop PixieOS brandizzato, il demone ripara (o
+rolla back pulito) un caso reale, e la barra d'intento esegue 3 azioni reali. Da lì
+è iterazione.
+
+### Primo sotto-passo costruibile *subito* (anche senza VM/GPU)
+
+Lo **scheletro repo + il demone immunitario in dry-run** si sviluppano e testano
+sul VPS senza bisogno della VM: il demone fa SENSE (parse `lspci`/`lsusb`/`dmesg`)
+e gira il loop in **modalità simulata** (TRY/VERIFY mockati) producendo audit log e
+ricette. La VM serve solo quando si passa dal dry-run all'applicazione reale su
+immagine bootc.
 
 ## 8. Roadmap
 
