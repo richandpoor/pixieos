@@ -1,19 +1,23 @@
 # PixieOS
 
-> Un sistema operativo che è vivo: sente il malessere e si cura.
+> Una distribuzione Linux **viva** e AI-native: sente il proprio stato, si cura da
+> sola, capisce l'intento in lingua naturale e si adatta a chi la usa.
 
-Un agente "immunitario" sopra una base immutabile (NixOS) che diagnostica le
-incompatibilità (driver, app, dipendenze), prova la cura in **sandbox**, la
-**verifica** con un test definito a priori, e o **guarisce** o fa **rollback** —
-poi ricorda la ricetta e (in prospettiva) la condivide con la flotta.
+PixieOS è una distro a sé (base atomica/immutabile + esperienza bespoke), costruita
+su cinque pilastri:
 
-L'AI non comanda il sistema: opera su una base dichiarativa dove ogni cura è un
-diff atomico, provato in isolamento, reversibile con un reboot.
+1. **Base atomica** — read-only, aggiornamenti transazionali, rollback istantaneo.
+2. **Shell AI-native** — l'intento in linguaggio naturale è input di prim'ordine.
+3. **Sistema immunitario** — diagnostica, prova in sandbox, verifica, guarisce o rollback.
+4. **AI locale-first** — modelli on-device, Claude come paracadute.
+5. **UX adattiva + identità** — il desktop evolve sull'uso; l'avatar Pixie è la presenza viva.
 
-📄 Visione, architettura e MVP: **[SPEC.md](SPEC.md)**
-🛠 Convenzioni di sviluppo: **[CLAUDE.md](CLAUDE.md)**
+Il futurismo è **comportamentale**, non uno skin: un OS che collabora, si cura e impara.
 
-Stato: spec v1, pre-codice. Prossimo passo: MVP driver wifi su VM NixOS.
+📄 Visione, architettura, MVP: **[SPEC.md](SPEC.md)** · 🛠 Convenzioni: **[CLAUDE.md](CLAUDE.md)**
 
-Nasce dalla convergenza di tre progetti del VPS: **vps-guardian** (sistema
-immunitario), **Pixie** (cervello hivemind + memoria + auto-evoluzione).
+Stato: **spec v2, pre-codice.** Prossimo: scegliere la base (Fedora Atomic vs NixOS)
+poi Fase 0 = primo boot brandizzato + demone immunitario + command layer minimo.
+
+Convergenza di progetti VPS: **vps-guardian** (immunità), **Pixie** (cervello
+hivemind + memoria + auto-evoluzione + avatar).
