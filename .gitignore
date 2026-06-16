@@ -1,0 +1,25 @@
+# segreti
+.env
+.env.*
+*.key
+*.pem
+
+# memoria / stato runtime
+data/
+*.sqlite
+*.sqlite-*
+recipes/*.local.json
+
+# node
+node_modules/
+npm-debug.log*
+
+# build / artefatti
+result
+result-*
+*.qcow2
+*.img
+
+# editor / os
+.DS_Store
+*.swp
