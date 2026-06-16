@@ -1,0 +1,13 @@
+{
+  "name": "PixieOS",
+  "tagline": "Living Linux — sente, si cura, capisce.",
+  "version": "0.1",
+  "codename": "Spark",
+  "palette": {
+    "primary": "#B478FF",
+    "accent": "#7CF5D0",
+    "ink": "#1A1326",
+    "paper": "#0E0A16"
+  },
+  "note": "Remix di Fedora Atomic. Branding proprio (Fedora remix/trademark policy)."
+}

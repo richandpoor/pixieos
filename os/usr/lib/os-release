@@ -1,0 +1,15 @@
+NAME="PixieOS"
+PRETTY_NAME="PixieOS (Living Linux)"
+ID=pixieos
+ID_LIKE="fedora"
+VERSION="0.1 (Spark)"
+VERSION_ID="0.1"
+VARIANT="Atomic / bootc"
+VARIANT_ID=atomic
+ANSI_COLOR="0;38;2;180;120;255"
+LOGO=pixieos-logo
+HOME_URL="https://github.com/richandpoor/pixieos"
+DOCUMENTATION_URL="https://github.com/richandpoor/pixieos"
+BUG_REPORT_URL="https://github.com/richandpoor/pixieos/issues"
+# Remix di Fedora — non affiliato né endorsed da Fedora/Red Hat (Fedora remix policy).
+REDISTRIBUTOR="PixieOS"

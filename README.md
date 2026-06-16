@@ -16,8 +16,30 @@ Il futurismo è **comportamentale**, non uno skin: un OS che collabora, si cura 
 
 📄 Visione, architettura, MVP: **[SPEC.md](SPEC.md)** · 🛠 Convenzioni: **[CLAUDE.md](CLAUDE.md)**
 
-Stato: **spec v2, pre-codice.** Prossimo: scegliere la base (Fedora Atomic vs NixOS)
-poi Fase 0 = primo boot brandizzato + demone immunitario + command layer minimo.
-
 Convergenza di progetti VPS: **vps-guardian** (immunità), **Pixie** (cervello
 hivemind + memoria + auto-evoluzione + avatar).
+
+---
+
+## Stato: Fase 0 in corso — scheletro distro + cuore AI in dry-run
+
+Base **decisa**: Fedora Atomic/bootc. Distribuzione: GitHub Actions → ghcr.io (modello
+Universal Blue). Già nello scheletro:
+
+- `Containerfile` — immagine PixieOS (remix Fedora bootc) + branding + demone.
+- `.github/workflows/build.yml` — build & push su `ghcr.io` ad ogni commit.
+- `os/` — identità (`os-release`, palette in `brand.json`).
+- `daemon/` — **demone immunitario** (Node ESM zero-deps): il loop
+  SENSE → RECALL → HYPOTHESIZE → TRY → VERIFY → HEAL/ROLLBACK → REMEMBER.
+
+### Provalo (dry-run, nessuna modifica al sistema)
+
+```bash
+cd daemon
+node src/index.js --sense-only   # solo diagnostica hardware
+node src/index.js --once         # un ciclo completo (impara le ricette)
+node src/index.js --once         # secondo giro: usa le ricette via RECALL
+```
+
+In Fase 0 `TRY`/`VERIFY` sono **simulati**: il demone legge l'hardware reale ma non
+applica nulla. L'applicazione vera (sandbox bootc + rollback) arriva in Fase 1.

@@ -1,0 +1,11 @@
+[Unit]
+Description=PixieOS — scansione immunitaria periodica
+Documentation=https://github.com/richandpoor/pixieos
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

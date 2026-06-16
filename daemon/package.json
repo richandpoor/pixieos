@@ -1,0 +1,13 @@
+{
+  "name": "pixie-immune",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PixieOS — demone immunitario: SENSE → RECALL → HYPOTHESIZE → TRY → VERIFY → HEAL/ROLLBACK → REMEMBER",
+  "bin": { "pixie-immune": "src/index.js" },
+  "scripts": {
+    "start": "node src/index.js --once",
+    "sense": "node src/index.js --sense-only"
+  },
+  "engines": { "node": ">=20" }
+}

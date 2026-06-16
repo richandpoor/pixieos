@@ -1,0 +1,50 @@
+name: build-pixieos
+
+# Modello Universal Blue/bootc: builda l'immagine e la pubblica su ghcr.io.
+# Gli utenti poi fanno `bootc switch ghcr.io/richandpoor/pixieos:latest` o
+# installano da ISO (bootc-image-builder, step successivo).
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md", "docs/**", "daemon/**/*.test.js"]
+  schedule:
+    - cron: "0 5 * * 1"   # weekly rebuild per ereditare gli update di Fedora
+  workflow_dispatch:
+
+env:
+  IMAGE: pixieos
+  REGISTRY: ghcr.io/${{ github.repository_owner }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        id: build
+        uses: redhat-actions/buildah-build@v2
+        with:
+          image: ${{ env.IMAGE }}
+          tags: latest ${{ github.sha }}
+          containerfiles: ./Containerfile
+
+      - name: Login to ghcr.io
+        if: github.event_name != 'pull_request'
+        uses: redhat-actions/podman-login@v1
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Push to ghcr.io
+        if: github.event_name != 'pull_request'
+        uses: redhat-actions/push-to-registry@v2
+        with:
+          image: ${{ env.IMAGE }}
+          tags: latest ${{ github.sha }}
+          registry: ${{ env.REGISTRY }}

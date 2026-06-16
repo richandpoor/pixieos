@@ -1,0 +1,17 @@
+[Unit]
+Description=PixieOS — demone immunitario (un ciclo SENSE→VERIFY→HEAL/ROLLBACK)
+Documentation=https://github.com/richandpoor/pixieos
+After=multi-user.target
+
+[Service]
+Type=oneshot
+# Fase 0: DRY-RUN (nessuna modifica). Rimuovere quando TRY/VERIFY reali sono pronti.
+ExecStart=/usr/bin/node /usr/lib/pixieos/daemon/src/index.js --once
+Environment=PIXIE_DATA=/var/lib/pixieos
+# Capability boundaries (SPEC §6): di default sola lettura dello stato hardware.
+ProtectSystem=strict
+ReadWritePaths=/var/lib/pixieos
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
